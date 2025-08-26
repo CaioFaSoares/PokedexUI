@@ -35,10 +35,9 @@ struct PokemonAPIService {
 
     }
     
-    func fetchPokemon(byId id: String) async throws -> Pokemon {
+    func fetchPokemon(byId id: Int) async throws -> Pokemon {
 
-        let nomeFormatado = id.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let url = URL(string: "\(baseURL)/\(nomeFormatado)") else {
+        guard let url = URL(string: "\(baseURL)/\(id)") else {
             throw APIError.invalidURL
         }
 

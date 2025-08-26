@@ -32,21 +32,26 @@ struct PokedexView: View {
                         Text("Carregar mais Pokemons")
                     }
                 }
-                .navigationDestination(for: Pokemon.self) { pokemon in
-                    PokemonView(path: $viewModel.path, pokemon: pokemon)
-                }
                 .toolbar {
                     HStack {
                         TextField("Digite o nome do Pokemon", text: $nomeDoPokemon)
                         Button {
                             Task {
-                                let pokemon = await viewModel.fetchPokemon(porNome: nomeDoPokemon).0
-                                viewModel.path.append(pokemon)
+                                if let idPokemon = Int(nomeDoPokemon) {
+                                    guard let pokemon = await viewModel.fetchPokemon(porId: idPokemon).0 else { return }
+                                    viewModel.path.append(pokemon)
+                                } else {
+                                    guard let pokemon = await viewModel.fetchPokemon(porNome: nomeDoPokemon).0 else { return }
+                                    viewModel.path.append(pokemon)
+                                }
                             }
                         } label: {
                             Text("Procurar")
                         }
                     }
+                }
+                .navigationDestination(for: Pokemon.self) { pokemon in
+                    PokemonView(path: $viewModel.path, pokemon: pokemon)
                 }
             }
         }

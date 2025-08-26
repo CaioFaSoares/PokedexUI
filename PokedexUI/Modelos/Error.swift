@@ -14,3 +14,7 @@ enum APIError: Error {
     case decodingError(Error)
     case unknownError(Error)
 }
+
+enum CacheError: Error {
+    case listNotFound
+}
