@@ -1,0 +1,53 @@
+//
+//  PokedexViewModel.swift
+//  PokedexUI
+//
+//  Created by Caio Soares on 26/08/25.
+//
+
+import SwiftUI
+import Combine
+
+final class PokedexViewModel: ObservableObject {
+    
+    let apiService = PokemonAPIService()
+    let cacheService = CacheService.shared
+    
+    @Published var pokemonList: PokemonList?
+    @Published var path = NavigationPath()
+    
+    public func fetchPokemons() async {
+        pokemonList = try! await apiService.fetchPokemonList()
+    }
+    
+    public func fetchMorePokemons() async {
+        let newPokemonList = try! await apiService.fetchMorePokemons(url: pokemonList!.next!)
+        
+        pokemonList?.next = newPokemonList.next
+        pokemonList?.results.append(contentsOf: newPokemonList.results)
+    }
+    
+    public func fetchPokemon(porNome nome: String) async -> (Pokemon?, Error?) {
+        
+        do {
+            let target = try await apiService.fetchPokemon(byName: nome)
+            return (target, nil)
+        } catch {
+            return (nil, error)
+        }
+        
+    }
+    
+    public func fetchPokemon(porId id: Int) async -> (Pokemon?, Error?) {
+        
+        do {
+            let target = try await apiService.fetchPokemon(byId: id.description)
+            print(target)
+            return (target, nil)
+        } catch {
+            return (nil, error)
+        }
+    }
+    
+
+}

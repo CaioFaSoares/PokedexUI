@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct Pokemon: Codable {
+struct Pokemon: Hashable, Codable {
     let weight: Int
     let height: Int
     let id: Int
@@ -17,24 +17,28 @@ struct Pokemon: Codable {
 
     let types: [PokemonTypes]
     let stats: [PokemonStats]
+    
+    static func ==(lhs: Pokemon, rhs: Pokemon) -> Bool {
+        return lhs.id == rhs.id
+    }
 }
 
-struct PokemonSpecies: Codable {
+struct PokemonSpecies: Hashable, Codable {
     let name: String
     let url: String
 }
 
-struct PokemonTypes: Codable {
+struct PokemonTypes: Hashable, Codable {
     let slot: Int
     let type: PokemonType
 }
 
-struct PokemonType: Codable {
+struct PokemonType: Hashable, Codable {
     let name: String
     let url: String
 }
 
-struct PokemonStats: Codable {
+struct PokemonStats: Hashable, Codable {
     let baseStat: Int
     let effort: Int
     let stat: PokemonStat
@@ -46,11 +50,11 @@ struct PokemonStats: Codable {
     }
 }
 
-struct PokemonStat: Codable {
+struct PokemonStat: Hashable, Codable {
     let name: String
     let url: String
 }
 
-struct PokemonSprites: Codable {
+struct PokemonSprites: Hashable, Codable {
     let front_default: String
 }
