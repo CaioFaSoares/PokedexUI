@@ -17,9 +17,10 @@ final class PokedexViewModel: ObservableObject {
     @Published var path = NavigationPath()
     
     public func fetchPokemons() async {
-        
         if let cachedList = cacheService.loadList().0 {
-            pokemonList = cachedList
+            DispatchQueue.main.async {
+                self.pokemonList = cachedList
+            }
         } else {
             let pokemonList = try! await apiService.fetchPokemonList()
             cacheService.saveList(pokemonList)
@@ -28,10 +29,11 @@ final class PokedexViewModel: ObservableObject {
     
     public func fetchMorePokemons() async {
         let newPokemonList = try! await apiService.fetchMorePokemons(url: pokemonList!.next!)
-        
-        pokemonList?.next = newPokemonList.next
-        pokemonList?.results.append(contentsOf: newPokemonList.results)
-        cacheService.saveList(pokemonList!)
+        DispatchQueue.main.async {
+            self.pokemonList?.next = newPokemonList.next
+            self.pokemonList?.results.append(contentsOf: newPokemonList.results)
+            self.cacheService.saveList(self.pokemonList!)
+        }
     }
     
     public func fetchPokemon(porNome nome: String) async -> (Pokemon?, Error?) {
